@@ -17,7 +17,9 @@ Mengadopsi tata letak modern **Bento Studio Grid** (modular 12-kolom responsif) 
 .
 ├── index.html       # Markup grid modular Bento Studio
 ├── style.css        # Tata letak CSS Grid 12-kolom, token tema, dan responsivitas
-├── script.js        # Pengalih tema, salin email aman LAN, dan navigasi aktif
+├── script.js        # Pengalih tema, menu mobile, salin email aman LAN, dan galeri statis
+├── gallery.json     # Data statis kurasi koleksi diecast & Gunpla
+├── assets/          # Aset foto profil DMG-01/warna dan galeri mainan
 ├── vercel.json      # Konfigurasi keamanan dan deployment Vercel
 └── README.md        # Dokumentasi teknis
 ```
@@ -36,8 +38,11 @@ http://localhost:3008
 
 ---
 
-## 🌐 Publikasi ke Vercel
+## 🌐 Publikasi Statis (GitHub Pages / Vercel)
 
 ```bash
+# Vercel
 npx vercel --prod
 ```
+
+Repositori ini menggunakan berkas statis murni dengan path relatif sehingga siap di-host langsung melalui **GitHub Pages** maupun **Vercel**.

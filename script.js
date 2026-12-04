@@ -41,7 +41,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!btn || !feedback) return;
 
     btn.addEventListener('click', async () => {
-      const email = btn.dataset.email || 'agung.purwanto@unda.ac.id';
+      const email = btn.dataset.email || 'agung@unda.ac.id';
       try {
         if (navigator.clipboard && window.isSecureContext) {
           await navigator.clipboard.writeText(email);
@@ -69,9 +69,30 @@ document.addEventListener('DOMContentLoaded', () => {
   setupCopyEmail('copy-email-btn', 'copy-feedback');
   setupCopyEmail('copy-email-contact-btn', 'contact-copy-feedback');
 
-  // 3. Topbar Nav Chip Active State on Scroll
+  // 3. Mobile Navigation Toggle & Active Nav Chip on Scroll
+  const topNav = document.getElementById('top-nav');
+  const mobileNavToggle = document.getElementById('mobile-nav-toggle');
   const navChips = document.querySelectorAll('.nav-chip');
   const targetSections = ['about', 'research', 'toys', 'education', 'contact'].map(id => document.getElementById(id)).filter(Boolean);
+
+  const setMobileNavOpen = (isOpen) => {
+    if (!topNav || !mobileNavToggle) return;
+    topNav.classList.toggle('open', isOpen);
+    mobileNavToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  };
+
+  mobileNavToggle?.addEventListener('click', () => {
+    const isOpen = topNav?.classList.contains('open') ?? false;
+    setMobileNavOpen(!isOpen);
+  });
+
+  navChips.forEach(chip => {
+    chip.addEventListener('click', () => setMobileNavOpen(false));
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') setMobileNavOpen(false);
+  });
 
   const updateActiveNav = () => {
     const scrollPos = window.scrollY + 140;
@@ -112,46 +133,104 @@ document.addEventListener('DOMContentLoaded', () => {
   const modeLabel = document.getElementById('avatar-mode-label');
   let isRetroMode = true;
 
+  const setAvatarVisual = (retro) => {
+    if (!profileImg) return;
+    profileImg.src = retro ? 'assets/profile.png' : 'assets/profile-color.jpg';
+    if (modeLabel) modeLabel.textContent = retro ? 'DMG-01' : 'COLOR';
+  };
+
+  const toggleAvatarMode = () => {
+    isRetroMode = !isRetroMode;
+    setAvatarVisual(isRetroMode);
+    avatarFrame?.setAttribute('aria-pressed', isRetroMode ? 'false' : 'true');
+  };
+
   if (avatarFrame && profileImg) {
-    avatarFrame.addEventListener('click', () => {
-      isRetroMode = !isRetroMode;
-      profileImg.src = isRetroMode ? 'assets/profile.png' : 'assets/profile-color.jpg';
-      if (modeLabel) modeLabel.textContent = isRetroMode ? 'DMG-01' : 'COLOR';
-    });
-    avatarFrame.addEventListener('mouseenter', () => {
-      profileImg.src = 'assets/profile-color.jpg';
-      if (modeLabel) modeLabel.textContent = 'COLOR';
-    });
-    avatarFrame.addEventListener('mouseleave', () => {
-      if (isRetroMode) {
-        profileImg.src = 'assets/profile.png';
-        if (modeLabel) modeLabel.textContent = 'DMG-01';
+    avatarFrame.setAttribute('aria-pressed', 'false');
+    avatarFrame.addEventListener('click', toggleAvatarMode);
+    avatarFrame.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggleAvatarMode();
       }
+    });
+    avatarFrame.addEventListener('mouseenter', () => setAvatarVisual(false));
+    avatarFrame.addEventListener('mouseleave', () => {
+      if (isRetroMode) setAvatarVisual(true);
     });
   }
 
   // 6. Dynamic Gallery Loader (reads from static gallery.json)
   const toyFramesContainer = document.querySelector('.toy-frames-pair');
+  const createCameraIcon = () => {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '1.75');
+    svg.setAttribute('class', 'frame-svg');
+
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', 'M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z');
+    const circle = document.createElementNS(ns, 'circle');
+    circle.setAttribute('cx', '12');
+    circle.setAttribute('cy', '13');
+    circle.setAttribute('r', '4');
+
+    svg.append(path, circle);
+    return svg;
+  };
+
+  const buildGalleryCard = (item) => {
+    const frame = document.createElement('div');
+    frame.className = 'bento-frame';
+
+    const canvas = document.createElement('div');
+    canvas.className = 'frame-canvas';
+
+    if (item.image) {
+      canvas.style.padding = '0';
+      canvas.style.overflow = 'hidden';
+      const img = document.createElement('img');
+      img.src = item.image;
+      img.alt = item.title || 'Foto koleksi mainan';
+      img.style.width = '100%';
+      img.style.height = '100%';
+      img.style.objectFit = 'cover';
+      img.style.display = 'block';
+      canvas.appendChild(img);
+    } else {
+      const tag = document.createElement('span');
+      tag.className = 'frame-tag';
+      tag.textContent = item.title || '';
+
+      const sub = document.createElement('span');
+      sub.className = 'frame-sub';
+      sub.textContent = item.subtitle || '';
+
+      canvas.append(createCameraIcon(), tag, sub);
+    }
+
+    const info = document.createElement('div');
+    info.className = 'frame-info';
+    (Array.isArray(item.specs) ? item.specs : []).forEach(spec => {
+      const chip = document.createElement('span');
+      chip.className = 'spec-chip';
+      chip.textContent = spec;
+      info.appendChild(chip);
+    });
+
+    frame.append(canvas, info);
+    return frame;
+  };
+
   if (toyFramesContainer) {
     fetch('gallery.json')
       .then(res => res.json())
       .then(items => {
         if (Array.isArray(items) && items.length > 0) {
-          toyFramesContainer.innerHTML = items.map(item => `
-            <div class="bento-frame">
-              <div class="frame-canvas" style="${item.image ? 'padding:0; overflow:hidden;' : ''}">
-                ${item.image
-                  ? `<img src="${item.image}" alt="${item.title}" style="width:100%; height:100%; object-fit:cover; display:block;" />`
-                  : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" class="frame-svg"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-                     <span class="frame-tag">${item.title}</span>
-                     <span class="frame-sub">${item.subtitle || ''}</span>`
-                }
-              </div>
-              <div class="frame-info">
-                ${(item.specs || []).map(s => `<span class="spec-chip">${s}</span>`).join('')}
-              </div>
-            </div>
-          `).join('');
+          toyFramesContainer.replaceChildren(...items.map(buildGalleryCard));
         }
       })
       .catch(err => {

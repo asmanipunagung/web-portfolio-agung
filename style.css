@@ -17,7 +17,7 @@
   /* Ink Hierarchy */
   --text-primary: #2B2B33;
   --text-secondary: #4A4D59;
-  --text-muted: #6E7280;
+  --text-muted: #525663;
 
   /* Accent: Authentic Game Boy Magenta A/B Buttons */
   --accent-primary: #9B2C5A;
@@ -29,7 +29,7 @@
   /* Game Boy LCD Screen Palette */
   --gb-lcd: #AEC083;
   --gb-lcd-ink: #1F2B14;
-  --gb-lcd-dim: #4D6035;
+  --gb-lcd-dim: #3D4E29;
 
   /* Status Badges */
   --badge-live-bg: #AEC083;
@@ -66,7 +66,7 @@
 
   --text-primary: #F1EEE6;
   --text-secondary: #B9BCC6;
-  --text-muted: #828796;
+  --text-muted: #9EA3B3;
 
   --accent-primary: #9B2C5A;
   --accent-hover: #C23A73;
@@ -76,7 +76,7 @@
 
   --gb-lcd: #8FA85F;
   --gb-lcd-ink: #141D0D;
-  --gb-lcd-dim: #3F502B;
+  --gb-lcd-dim: #2A381B;
 
   --badge-live-bg: #8FA85F;
   --badge-live-text: #141D0D;
@@ -267,6 +267,30 @@ button, input, select, textarea {
   box-shadow: none;
 }
 
+.mobile-nav-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--bg-surface);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 2px 0 var(--border-color);
+  padding: 0.4rem 0.55rem;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.mobile-nav-toggle:hover {
+  border-color: var(--border-strong);
+  box-shadow: 0 3px 0 var(--border-strong);
+}
+
+.mobile-nav-toggle:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
 .icon-moon { display: none; }
 .icon-sun { display: block; }
 [data-theme="dark"] .icon-sun { display: none; }
@@ -316,7 +340,7 @@ button, input, select, textarea {
   font-size: 0.58rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--accent-primary);
+  color: var(--accent-text);
   font-weight: 400;
   margin-bottom: 0.35rem;
 }
@@ -341,7 +365,7 @@ button, input, select, textarea {
   font-size: 0.52rem;
   background-color: var(--bg-subtle);
   border: 2px solid var(--border-color);
-  color: var(--accent-primary);
+  color: var(--accent-text);
   padding: 0.2rem 0.5rem;
   border-radius: var(--radius-sm);
   font-weight: 400;
@@ -478,13 +502,13 @@ button, input, select, textarea {
 
 .btn-secondary:hover {
   border-color: var(--accent-primary);
-  color: var(--accent-primary);
+  color: var(--accent-text);
 }
 
 .copy-feedback-banner {
-  font-size: 0.8rem;
+  font-size: 0.95rem;
   font-weight: 600;
-  color: var(--accent-primary);
+  color: var(--gb-lcd-ink);
   min-height: 20px;
   margin-top: 0.75rem;
 }
@@ -518,6 +542,11 @@ button, input, select, textarea {
 .avatar-frame-gameboy:hover {
   transform: translateY(-2px);
   box-shadow: 0 6px 0 var(--border-strong);
+}
+
+.avatar-frame-gameboy:focus-visible {
+  outline: 3px solid var(--border-focus);
+  outline-offset: 2px;
 }
 
 .profile-photo-pixel {
@@ -564,7 +593,7 @@ button, input, select, textarea {
   font-family: var(--font-display);
   font-size: 1.25rem;
   font-weight: 400;
-  color: var(--accent-primary);
+  color: var(--accent-text);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -608,11 +637,11 @@ button, input, select, textarea {
 
 .meta-row svg {
   flex-shrink: 0;
-  color: var(--accent-primary);
+  color: var(--accent-text);
 }
 
 .meta-link {
-  color: var(--accent-primary);
+  color: var(--accent-text);
   font-weight: 600;
 }
 
@@ -733,7 +762,7 @@ button, input, select, textarea {
 .frame-svg {
   width: 28px;
   height: 28px;
-  color: var(--accent-primary);
+  color: var(--accent-text);
   opacity: 0.85;
 }
 
@@ -806,7 +835,7 @@ button, input, select, textarea {
   font-family: var(--font-mono);
   font-size: 0.55rem;
   font-weight: 400;
-  color: var(--accent-primary);
+  color: var(--accent-text);
   text-transform: uppercase;
 }
 
@@ -871,7 +900,7 @@ button, input, select, textarea {
   font-family: var(--font-display);
   font-size: 1.35rem;
   font-weight: 400;
-  color: var(--accent-primary);
+  color: var(--accent-text);
   line-height: 1.1;
   margin-bottom: 0.25rem;
 }
@@ -914,7 +943,7 @@ button, input, select, textarea {
 .c-label {
   font-family: var(--font-mono);
   font-size: 0.58rem;
-  color: var(--accent-primary);
+  color: var(--accent-text);
   font-weight: 400;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -960,7 +989,7 @@ button, input, select, textarea {
 .copy-feedback-mini {
   font-family: var(--font-mono);
   font-size: 0.55rem;
-  color: var(--accent-primary);
+  color: var(--accent-text);
   font-weight: 400;
   min-height: 16px;
   margin-top: 0.25rem;
@@ -1077,8 +1106,26 @@ button, input, select, textarea {
     grid-column: span 12;
   }
 
+  .mobile-nav-toggle {
+    display: inline-flex;
+  }
+
   .top-nav {
     display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background-color: var(--bg-surface);
+    border-bottom: 3px solid var(--border-color);
+    box-shadow: 0 6px 0 var(--border-color);
+    padding: 0.75rem 1.5rem 1rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .top-nav.open {
+    display: flex;
   }
 
   .toy-frames-pair {
@@ -1103,7 +1150,7 @@ button, input, select, textarea {
   }
 
   .hero-title {
-    font-size: 1.75rem;
+    font-size: clamp(0.85rem, 3.8vw, 1.05rem);
   }
 
   .form-row {
@@ -1380,7 +1427,8 @@ button, input, select, textarea {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .gb-menu button[aria-pressed="true"]::before {
+  .gb-menu button[aria-pressed="true"]::before,
+  .status-dot {
     animation: none;
   }
 }

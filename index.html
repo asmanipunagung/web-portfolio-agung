@@ -7,10 +7,9 @@
   <meta name="author" content="Agung Purwanto">
   <title>Agung Purwanto | Bento Studio &amp; Portfolio</title>
 
-  <!-- Typography: Newsreader (Display Serif), Plus Jakarta Sans (Grotesque Sans), JetBrains Mono (Code/Metadata) -->
+  <!-- Typography: Press Start 2P (Pixel Display/Mono), VT323 (Retro Body) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="style.css">
@@ -29,7 +28,7 @@
         </div>
       </div>
 
-      <nav class="top-nav" aria-label="Navigasi Menu">
+      <nav id="top-nav" class="top-nav" aria-label="Navigasi Menu">
         <a href="#about" class="nav-chip">Profil</a>
         <a href="#research" class="nav-chip">Riset SI</a>
         <a href="#toys" class="nav-chip">Koleksi &amp; Lensa</a>
@@ -42,6 +41,9 @@
           <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
           <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
           <span id="theme-text" class="theme-btn-text">Tema</span>
+        </button>
+        <button id="mobile-nav-toggle" class="mobile-nav-toggle" aria-label="Buka Menu Navigasi" aria-expanded="false" aria-controls="top-nav">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
       </div>
     </div>
@@ -94,7 +96,7 @@
         <span class="status-indicator"><span class="status-dot"></span> Aktif Mengajar &amp; Riset</span>
       </div>
       <h1 class="hero-title">
-        membangun sistem informasi yang rapi, perangkat IoT yang terhubung, &amp; dan koleksi mainan yang dirawat dengan sepenuh hati.
+        Membangun sistem informasi yang rapi, perangkat IoT yang terhubung, &amp; koleksi mainan yang dirawat dengan sepenuh hati.
       </h1>
       <p class="hero-text">
         Dosen Tetap Program Studi Sistem Informasi &amp; Staf TI, Sampit. 
@@ -321,7 +323,7 @@
             <div class="c-item">
               <span class="c-label">Surat Elektronik</span>
               <span class="c-val">agung@unda.ac.id</span>
-              <button id="copy-email-contact-btn" class="btn-copy-mini" data-email="agung.purwanto@unda.ac.id">
+              <button id="copy-email-contact-btn" class="btn-copy-mini" data-email="agung@unda.ac.id">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                 <span>Salin Alamat Email</span>
               </button>
@@ -339,7 +341,7 @@
         </div>
 
         <div class="contact-form-side">
-          <form id="contact-form" class="bento-form" action="mailto:agung.purwanto@unda.ac.id" method="post" enctype="text/plain">
+          <form id="contact-form" class="bento-form" action="mailto:agung@unda.ac.id" method="post" enctype="text/plain">
             <div class="form-row">
               <div class="form-field">
                 <label for="contact-name" class="field-label">Nama Lengkap / Instansi</label>
