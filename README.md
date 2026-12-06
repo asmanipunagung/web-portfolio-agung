@@ -1,48 +1,41 @@
-# Bento Studio & Portofolio — Agung Purwanto (Retro Game Boy DMG-01 Edition)
+# Portofolio — Agung Purwanto (Analog Contact Sheet 35mm Edition)
 
-Website portofolio pribadi dosen (*lecturer*) dan perekayasa sistem informasi, dipadukan dengan kurasi hobi *toys enthusiast* (diecast/Gunpla).
+Website portofolio pribadi dosen (*Lecturer*) dan perekayasa sistem informasi, dipadukan dengan kurasi hobi *Toys Enthusiast* (diecast 1:64, Gunpla Real Grade, dan fotografi makro).
 
-Mengadopsi tata letak modern **Bento Studio Grid** (modular 12-kolom responsif) yang dipadukan dengan estetika otentik **Retro Game Boy DMG-01**:
-- **Tipografi**: Pixel Headings (*Press Start 2P*), Retro Monospace Body (*VT323*).
-- **Palet Warna**: DMG-01 Shell Beige (`#DAD6CC` / `#ECE8DE`), Dot-Matrix Green LCD (`#AEC083`), Magenta A/B Action Buttons (`#9B2C5A`), dan LED Daya Merah (`#E5483A`).
-- **Komponen**: Konsol Game Boy Hero Interaktif, Hero Bio LCD Dot-Matrix, Profil Identitas, 4 Pilar Riset, Kurasi Diecast/Gunpla Makro, Timeline Pendidikan, Perkakas Meja Kerja (*The Workbench*), Rangkuman Metrik, dan Formulir Kontak Terminal.
-- **Keandalan**: Tombol salin email dengan pengaman non-HTTPS/LAN fallback, serta pergantian tema berbasis `localStorage`.
-- **Stack**: Zero-dependency (Pure HTML5 + Modern CSS Grid + Vanilla JS), beban muat <100ms.
+Mengadopsi gaya **Analog Contact Sheet (35mm Photo Zine)** yang tenang dan *photo-first*:
+- **Tipografi**: Editorial Serif (*Source Serif 4*), Humanist Sans (*Public Sans*), dan Technical Monospace (*JetBrains Mono*).
+- **Palet Warna**: Kertas foto *off-white* (`#F7F6F2`), tinta karbon (`#141413`), aksen merah *safelight* (`#991B1B`), lengkap dengan *Darkroom Mode* (`#121211`).
+- **Komponen**: Masthead satu baris, Hero split asimetris + Portrait Proof Plate (`00A`) dengan toggle **Silver B&W / Warna asli**, **Contact Sheet** (`01A`–`06A`+) dengan filter `<select>` dropdown, ledger Pendidikan Formal & Perkakas Meja Kerja, serta Kontak Kolaborasi.
+- **Keandalan**: Tombol salin email dengan pengaman non-HTTPS/LAN fallback, loader DOM aman untuk `gallery.json`, dan tema terang/gelap berbasis `localStorage`.
+- **Stack**: Zero-dependency (Pure HTML5 + Modern CSS + Vanilla JS), 100% statis untuk **GitHub Pages** dan **Vercel**.
 
 ---
 
-## 📂 Struktur Berkas
+## Struktur Berkas
 
 ```
 .
-├── index.html       # Markup grid modular Bento Studio
-├── style.css        # Tata letak CSS Grid 12-kolom, token tema, dan responsivitas
-├── script.js        # Pengalih tema, menu mobile, salin email aman LAN, dan galeri statis
+├── index.html       # Struktur semantik Analog Contact Sheet 35mm
+├── style.css        # Token tema terang/gelap, grid 4px, dan responsivitas
+├── script.js        # Filter dropdown, loader gallery.json, Silver B&W, tema, salin email
 ├── gallery.json     # Data statis kurasi koleksi diecast & Gunpla
-├── assets/          # Aset foto profil DMG-01/warna dan galeri mainan
-├── vercel.json      # Konfigurasi keamanan dan deployment Vercel
+├── assets/          # Foto profil dan direktori assets/gallery/ untuk foto koleksi
+├── vercel.json      # Header keamanan dan clean URLs untuk Vercel
 └── README.md        # Dokumentasi teknis
 ```
 
 ---
 
-## 🚀 Menjalankan Lokal
+## Menjalankan Lokal
 
 ```bash
-# Menggunakan Python
 python3 -m http.server 3008
-
-# Buka pada browser
-http://localhost:3008
+# Buka http://localhost:3008
 ```
 
 ---
 
-## 🌐 Publikasi Statis (GitHub Pages / Vercel)
+## Tag Pengaman Versi Sebelumnya
 
-```bash
-# Vercel
-npx vercel --prod
-```
-
-Repositori ini menggunakan berkas statis murni dengan path relatif sehingga siap di-host langsung melalui **GitHub Pages** maupun **Vercel**.
+- `dmg-01-final`: Versi penuh **Retro Game Boy DMG-01** (`c68959c`) sebelum beralih ke Analog Contact Sheet 35mm.
+- `setting-awal`: Snapshot awal sebelum eksperimen konsol retro (`03fb7bf`).
