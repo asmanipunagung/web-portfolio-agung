@@ -1,38 +1,37 @@
 /**
- * Bento Studio Portfolio — Vanilla JavaScript
- * Zero-dependency, lightweight, performant script
- * Agung Purwanto | Bento Studio & Portfolio
+ * Analog Contact Sheet Portfolio — Vanilla JavaScript
+ * Zero-dependency, static GitHub Pages compatible
+ * Agung Purwanto
  */
 
 document.addEventListener('DOMContentLoaded', () => {
-  // 1. Theme Management (Light / Dark with localStorage)
+  // 1. Theme Management (Light Fiber Paper / Darkroom Mode)
   const htmlRoot = document.documentElement;
   const themeToggle = document.getElementById('theme-toggle');
   const themeText = document.getElementById('theme-text');
 
   const getSavedTheme = () => {
-    return localStorage.getItem('ap-theme') ||
-      (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const saved = localStorage.getItem('ap-theme');
+    if (saved === 'dark' || saved === 'light') return saved;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   };
 
   const applyTheme = (theme) => {
-    if (theme === 'dark') {
+    const isDark = theme === 'dark';
+    if (isDark) {
       htmlRoot.setAttribute('data-theme', 'dark');
-      if (themeText) themeText.textContent = 'Gelap';
     } else {
       htmlRoot.removeAttribute('data-theme');
-      if (themeText) themeText.textContent = 'Terang';
     }
+    if (themeText) themeText.textContent = isDark ? 'Gelap' : 'Terang';
     localStorage.setItem('ap-theme', theme);
   };
 
-  const toggleTheme = () => {
+  applyTheme(getSavedTheme());
+  themeToggle?.addEventListener('click', () => {
     const isDark = htmlRoot.getAttribute('data-theme') === 'dark';
     applyTheme(isDark ? 'light' : 'dark');
-  };
-
-  applyTheme(getSavedTheme());
-  themeToggle?.addEventListener('click', toggleTheme);
+  });
 
   // 2. Robust Copy Email with Non-HTTPS / LAN Fallback
   const setupCopyEmail = (btnId, feedbackId) => {
@@ -40,13 +39,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const feedback = document.getElementById(feedbackId);
     if (!btn || !feedback) return;
 
+    let timerId = null;
+
     btn.addEventListener('click', async () => {
       const email = btn.dataset.email || 'agung@unda.ac.id';
       try {
         if (navigator.clipboard && window.isSecureContext) {
           await navigator.clipboard.writeText(email);
         } else {
-          // Off-screen fallback for LAN / non-secure HTTP contexts
           const temp = document.createElement('textarea');
           temp.value = email;
           temp.style.position = 'fixed';
@@ -56,11 +56,12 @@ document.addEventListener('DOMContentLoaded', () => {
           document.execCommand('copy');
           document.body.removeChild(temp);
         }
-        feedback.textContent = `✓ Berhasil disalin: ${email}`;
-        setTimeout(() => {
+        feedback.textContent = `Disalin ke papan klip: ${email}`;
+        if (timerId) clearTimeout(timerId);
+        timerId = setTimeout(() => {
           feedback.textContent = '';
         }, 3500);
-      } catch (err) {
+      } catch (_err) {
         feedback.textContent = `Salin manual: ${email}`;
       }
     });
@@ -69,172 +70,213 @@ document.addEventListener('DOMContentLoaded', () => {
   setupCopyEmail('copy-email-btn', 'copy-feedback');
   setupCopyEmail('copy-email-contact-btn', 'contact-copy-feedback');
 
-  // 3. Mobile Navigation Toggle & Active Nav Chip on Scroll
-  const topNav = document.getElementById('top-nav');
+  // 3. Mobile Navigation Drawer & Scrollspy
+  const siteNav = document.getElementById('site-nav');
   const mobileNavToggle = document.getElementById('mobile-nav-toggle');
-  const navChips = document.querySelectorAll('.nav-chip');
-  const targetSections = ['about', 'research', 'toys', 'education', 'contact'].map(id => document.getElementById(id)).filter(Boolean);
+  const navLinks = document.querySelectorAll('.nav-link');
+  const sectionIds = ['sheet', 'profile', 'workbench', 'contact'];
+  const sections = sectionIds.map((id) => document.getElementById(id)).filter(Boolean);
 
   const setMobileNavOpen = (isOpen) => {
-    if (!topNav || !mobileNavToggle) return;
-    topNav.classList.toggle('open', isOpen);
+    if (!siteNav || !mobileNavToggle) return;
+    siteNav.classList.toggle('open', isOpen);
     mobileNavToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
   };
 
   mobileNavToggle?.addEventListener('click', () => {
-    const isOpen = topNav?.classList.contains('open') ?? false;
+    const isOpen = siteNav?.classList.contains('open') ?? false;
     setMobileNavOpen(!isOpen);
   });
 
-  navChips.forEach(chip => {
-    chip.addEventListener('click', () => setMobileNavOpen(false));
+  navLinks.forEach((link) => {
+    link.addEventListener('click', () => setMobileNavOpen(false));
   });
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') setMobileNavOpen(false);
   });
 
-  const updateActiveNav = () => {
-    const scrollPos = window.scrollY + 140;
-    targetSections.forEach(section => {
+  const updateScrollspy = () => {
+    const scrollPos = window.scrollY + 120;
+    let activeId = '';
+
+    sections.forEach((section) => {
       const top = section.offsetTop;
       const height = section.offsetHeight;
-      const id = section.getAttribute('id');
       if (scrollPos >= top && scrollPos < top + height) {
-        navChips.forEach(chip => {
-          const match = chip.getAttribute('href') === `#${id}`;
-          chip.style.backgroundColor = match ? 'var(--bg-subtle)' : '';
-          chip.style.color = match ? 'var(--text-primary)' : '';
-          chip.style.fontWeight = match ? '600' : '500';
-        });
+        activeId = section.id;
       }
+    });
+
+    navLinks.forEach((link) => {
+      const match = activeId !== '' && link.getAttribute('href') === `#${activeId}`;
+      link.classList.toggle('is-active', match);
     });
   };
 
-  window.addEventListener('scroll', updateActiveNav, { passive: true });
-  updateActiveNav();
+  window.addEventListener('scroll', updateScrollspy, { passive: true });
+  updateScrollspy();
 
-  // 4. Retro Game Boy Hero Console Interactive Menu
-  const gbDesc = document.getElementById('gb-desc');
-  const gbMenuBtns = document.querySelectorAll('.gb-menu button');
-  gbMenuBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      gbMenuBtns.forEach(b => b.setAttribute('aria-pressed', 'false'));
-      btn.setAttribute('aria-pressed', 'true');
-      if (gbDesc && btn.dataset.t) {
-        gbDesc.textContent = btn.dataset.t;
-      }
-    });
-  });
+  // 4. Portrait Proof Plate Tone Switch (Color <-> Silver Gelatin B&W)
+  const portraitImg = document.getElementById('portrait-img');
+  const toneToggle = document.getElementById('portrait-tone-toggle');
 
-  // 5. Interactive Avatar (Game Boy Camera DMG-01 <-> True Color)
-  const avatarFrame = document.querySelector('.avatar-frame-gameboy');
-  const profileImg = document.getElementById('profile-img');
-  const modeLabel = document.getElementById('avatar-mode-label');
-  let isRetroMode = true;
-
-  const setAvatarVisual = (retro) => {
-    if (!profileImg) return;
-    profileImg.src = retro ? 'assets/profile.png' : 'assets/profile-color.jpg';
-    if (modeLabel) modeLabel.textContent = retro ? 'DMG-01' : 'COLOR';
-  };
-
-  const toggleAvatarMode = () => {
-    isRetroMode = !isRetroMode;
-    setAvatarVisual(isRetroMode);
-    avatarFrame?.setAttribute('aria-pressed', isRetroMode ? 'false' : 'true');
-  };
-
-  if (avatarFrame && profileImg) {
-    avatarFrame.setAttribute('aria-pressed', 'false');
-    avatarFrame.addEventListener('click', toggleAvatarMode);
-    avatarFrame.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        toggleAvatarMode();
-      }
-    });
-    avatarFrame.addEventListener('mouseenter', () => setAvatarVisual(false));
-    avatarFrame.addEventListener('mouseleave', () => {
-      if (isRetroMode) setAvatarVisual(true);
+  if (portraitImg && toneToggle) {
+    toneToggle.addEventListener('click', () => {
+      const isBw = portraitImg.classList.toggle('is-silver-bw');
+      toneToggle.setAttribute('aria-pressed', isBw ? 'true' : 'false');
+      toneToggle.textContent = isBw ? 'Warna asli' : 'Silver B&W';
     });
   }
 
-  // 6. Dynamic Gallery Loader (reads from static gallery.json)
-  const toyFramesContainer = document.querySelector('.toy-frames-pair');
-  const createCameraIcon = () => {
-    const ns = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('viewBox', '0 0 24 24');
-    svg.setAttribute('fill', 'none');
-    svg.setAttribute('stroke', 'currentColor');
-    svg.setAttribute('stroke-width', '1.75');
-    svg.setAttribute('class', 'frame-svg');
+  // 5. Contact Sheet Category Filter (<select> dropdown) & Dynamic gallery.json Loader
+  const sheetGrid = document.getElementById('contact-sheet-grid');
+  const categoryFilter = document.getElementById('sheet-category-filter');
+  const sheetCount = document.getElementById('sheet-count');
+  const sheetEmpty = document.getElementById('sheet-empty');
 
-    const path = document.createElementNS(ns, 'path');
-    path.setAttribute('d', 'M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z');
-    const circle = document.createElementNS(ns, 'circle');
-    circle.setAttribute('cx', '12');
-    circle.setAttribute('cy', '13');
-    circle.setAttribute('r', '4');
-
-    svg.append(path, circle);
-    return svg;
+  const CATEGORY_LABELS = {
+    research: 'Riset & Sistem',
+    iot: 'IoT & Hardware',
+    diecast: 'Diecast 1:64',
+    gunpla: 'Gunpla RG',
   };
 
-  const buildGalleryCard = (item) => {
-    const frame = document.createElement('div');
-    frame.className = 'bento-frame';
+  const inferCategory = (item) => {
+    if (item.category && CATEGORY_LABELS[item.category]) return item.category;
+    const text = `${item.title || ''} ${item.subtitle || ''}`.toLowerCase();
+    if (text.includes('gunpla') || text.includes('gundam') || text.includes('rg ') || text.includes('mecha')) {
+      return 'gunpla';
+    }
+    if (text.includes('iot') || text.includes('esp32') || text.includes('sensor')) {
+      return 'iot';
+    }
+    if (text.includes('riset') || text.includes('cobit') || text.includes('sistem')) {
+      return 'research';
+    }
+    return 'diecast';
+  };
 
-    const canvas = document.createElement('div');
-    canvas.className = 'frame-canvas';
+  const formatFrameIndex = (num) => `${String(num).padStart(2, '0')}A`;
 
-    if (item.image) {
-      canvas.style.padding = '0';
-      canvas.style.overflow = 'hidden';
-      const img = document.createElement('img');
-      img.src = item.image;
-      img.alt = item.title || 'Foto koleksi mainan';
-      img.style.width = '100%';
-      img.style.height = '100%';
-      img.style.objectFit = 'cover';
-      img.style.display = 'block';
-      canvas.appendChild(img);
-    } else {
-      const tag = document.createElement('span');
-      tag.className = 'frame-tag';
-      tag.textContent = item.title || '';
+  const applySheetFilter = () => {
+    if (!sheetGrid) return;
+    const selected = categoryFilter ? categoryFilter.value : 'all';
+    const frames = sheetGrid.querySelectorAll('.sheet-frame');
+    let visibleCount = 0;
 
-      const sub = document.createElement('span');
-      sub.className = 'frame-sub';
-      sub.textContent = item.subtitle || '';
+    frames.forEach((frame) => {
+      const match = selected === 'all' || frame.dataset.category === selected;
+      frame.hidden = !match;
+      if (match) visibleCount += 1;
+    });
 
-      canvas.append(createCameraIcon(), tag, sub);
+    if (sheetEmpty) {
+      sheetEmpty.hidden = visibleCount > 0;
     }
 
-    const info = document.createElement('div');
-    info.className = 'frame-info';
-    (Array.isArray(item.specs) ? item.specs : []).forEach(spec => {
-      const chip = document.createElement('span');
-      chip.className = 'spec-chip';
-      chip.textContent = spec;
-      info.appendChild(chip);
-    });
-
-    frame.append(canvas, info);
-    return frame;
+    if (sheetCount) {
+      if (selected === 'all') {
+        sheetCount.textContent = `${visibleCount} frame tercatat · Roll 2026`;
+      } else {
+        const label = CATEGORY_LABELS[selected] || selected;
+        sheetCount.textContent = `${visibleCount} frame · ${label}`;
+      }
+    }
   };
 
-  if (toyFramesContainer) {
+  const buildGalleryFrame = (item, frameNumber) => {
+    const category = inferCategory(item);
+    const article = document.createElement('article');
+    article.className = 'sheet-frame sheet-gallery-item';
+    article.dataset.category = category;
+
+    const filmBar = document.createElement('div');
+    filmBar.className = 'film-bar';
+
+    const idxSpan = document.createElement('span');
+    idxSpan.className = 'frame-index';
+    idxSpan.textContent = formatFrameIndex(frameNumber);
+
+    const catSpan = document.createElement('span');
+    catSpan.className = 'frame-cat';
+    catSpan.textContent = CATEGORY_LABELS[category] || 'Koleksi';
+
+    filmBar.append(idxSpan, catSpan);
+
+    const viewport = document.createElement('div');
+    viewport.className = 'frame-viewport';
+
+    if (item.image) {
+      const img = document.createElement('img');
+      img.src = item.image;
+      img.alt = item.title || 'Foto koleksi miniatur';
+      img.loading = 'lazy';
+      viewport.appendChild(img);
+    } else {
+      viewport.classList.add('frame-specimen');
+      const code = document.createElement('span');
+      code.className = 'specimen-code';
+      code.textContent = item.title || 'Frame Koleksi';
+
+      const sub = document.createElement('span');
+      sub.className = 'specimen-sub';
+      sub.textContent = item.subtitle || 'Menunggu unggahan foto di assets/gallery/';
+
+      viewport.append(code, sub);
+    }
+
+    const caption = document.createElement('div');
+    caption.className = 'frame-caption';
+
+    const title = document.createElement('h3');
+    title.className = 'frame-title';
+    title.textContent = item.title || 'Frame Koleksi';
+
+    const desc = document.createElement('p');
+    desc.className = 'frame-desc';
+    desc.textContent = item.subtitle || 'Dokumentasi makro dan detail koleksi miniatur.';
+
+    const exif = document.createElement('div');
+    exif.className = 'exif-line';
+    const specs = Array.isArray(item.specs) && item.specs.length > 0 ? item.specs : ['35mm Makro', 'Koleksi'];
+    specs.forEach((spec) => {
+      const span = document.createElement('span');
+      span.textContent = spec;
+      exif.appendChild(span);
+    });
+
+    caption.append(title, desc, exif);
+    article.append(filmBar, viewport, caption);
+    return article;
+  };
+
+  categoryFilter?.addEventListener('change', applySheetFilter);
+
+  if (sheetGrid) {
     fetch('gallery.json')
-      .then(res => res.json())
-      .then(items => {
-        if (Array.isArray(items) && items.length > 0) {
-          toyFramesContainer.replaceChildren(...items.map(buildGalleryCard));
-        }
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
       })
-      .catch(err => {
-        console.debug('Menggunakan fallback galeri statis:', err.message);
+      .then((items) => {
+        if (!Array.isArray(items) || items.length === 0) return;
+
+        // Replace fallback gallery frames while keeping research/IoT frames intact
+        sheetGrid.querySelectorAll('.sheet-gallery-item').forEach((node) => node.remove());
+        const baseCount = sheetGrid.querySelectorAll('.sheet-frame').length;
+
+        items.forEach((item, index) => {
+          sheetGrid.appendChild(buildGalleryFrame(item, baseCount + index + 1));
+        });
+
+        applySheetFilter();
+      })
+      .catch(() => {
+        // Keep static fallback frames when opened via file:// or offline
+        applySheetFilter();
       });
   }
+
+  applySheetFilter();
 });
